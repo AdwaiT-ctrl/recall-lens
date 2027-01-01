@@ -1,0 +1,30 @@
+{
+  "release": "c312622f24c7226e",
+  "fit": 373,
+  "fit_errors": 23,
+  "test": 496,
+  "errors": 33,
+  "budget": 50,
+  "random_expected": 3.326612903225806,
+  "small_margin": {
+    "caught": 19,
+    "precision": 0.38,
+    "recall": 0.5757575757575758,
+    "average_precision": 0.44593083098295566,
+    "pr_auc": 0.43325842461580155
+  },
+  "dropout_mean": {
+    "caught": 26,
+    "precision": 0.52,
+    "recall": 0.7878787878787878,
+    "average_precision": 0.5409948437927014,
+    "pr_auc": 0.5280375543616064
+  },
+  "dropout_deviation": {
+    "caught": 5,
+    "precision": 0.1,
+    "recall": 0.15151515151515152,
+    "average_precision": 0.10326494686738477,
+    "pr_auc": 0.09337956661399184
+  }
+}
