@@ -1,5 +1,7 @@
 """Black-box assertions against the local, isolated Compose stack."""
 
+import json
+import subprocess
 import time
 from pathlib import Path
 from uuid import uuid4
@@ -44,6 +46,13 @@ def run(c):
             break
         time.sleep(1)
     assert count() == before + 1, "Check broker, relay and projection"
+    subprocess.run(
+        ["docker", "compose", "exec", "-T", "api", "python", "-", json.dumps(review)],
+        input=Path("scripts/replay.py").read_bytes(),
+        check=True,
+        timeout=60,
+    )
+    assert count() == before + 1, "Duplicate delivery inflated the aggregate"
     print("PostgreSQL outbox, replay and Kafka projection passed")
 
 

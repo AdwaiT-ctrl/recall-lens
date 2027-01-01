@@ -116,6 +116,18 @@ try {
   await tab.getByRole("button", { name: "Model report" }).click();
   await tab.getByText("How reliable is the search?").waitFor();
   await snap("07-report");
+  const budget = tab.getByLabel("Review budget", { exact: true }).first();
+  const caught = tab.locator(".track strong").first();
+  assert.equal(await caught.innerText(), "26 / 33");
+  await budget.press("End");
+  assert.equal(await caught.innerText(), "33 / 33");
+  await tab.setViewportSize({ width: 390, height: 844 });
+  assert.ok(
+    await tab.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await tab.setViewportSize({ width: 1440, height: 960 });
   await tab.getByRole("button", { name: "Back to review" }).click();
   await tab.getByRole("button", { name: "A1263", exact: true }).click();
   await check("A1263 appears");

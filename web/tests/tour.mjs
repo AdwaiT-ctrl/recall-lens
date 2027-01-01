@@ -157,10 +157,10 @@ export async function film(browser, url) {
     await tab.getByText("How reliable is the search?").waitFor();
     await caption(
       6,
-      "Check the benchmark before trusting the model.",
-      "463 of 496 held-out captions ranked first. The improvement over BM25 remains uncertain.",
+      "What if you only have time to check 50 results?",
+      "Learned priority catches 26 of 33 ranking mistakes. Reviewing the closest scores catches 19.",
     );
-    await point(884, 405);
+    await point(880, 744);
     await hold(75);
   } finally {
     video.stdin.end();

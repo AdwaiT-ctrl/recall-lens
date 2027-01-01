@@ -1,4 +1,5 @@
 "use client";
+import { Queue } from "./Queue";
 import { useState, useRef, useEffect } from "react";
 import {
   Scan,
@@ -45,8 +46,23 @@ function title(hit: Hit) {
 }
 function Thumb({ c, h }: { c: Catalog; h: Hit }) {
   const url = c.photos.get(h.doc.id);
-  return url ? (
-    <img alt={h.doc.name} src={url} />
+  const [failed, setFailed] = useState("");
+  return url && failed !== url ? (
+    <img
+      alt={h.doc.name}
+      src={url}
+      onError={async (e) => {
+        const el = e.currentTarget;
+        if (el.dataset.retry) {
+          setFailed(url);
+          return;
+        }
+        el.dataset.retry = "1";
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        if (el.isConnected && el.getAttribute("src") === url)
+          el.src = url + "?retry=1";
+      }}
+    />
   ) : (
     <span className="fallback">
       <FileText aria-hidden />
@@ -255,6 +271,7 @@ function Evaluation({ r, back }: { r: Report; back: () => void }) {
           ))}
         </tbody>
       </table>
+      <Queue release={r.release} />
       <h2>What the numbers mean</h2>
       <p>
         Hybrid search retrieved the source first in{" "}
@@ -315,6 +332,7 @@ export default function Page() {
       .then((x) => {
         if (!alive) return;
         setC(x);
+        setReport(window.location.hash === "#report");
         vector.current = x.examples[initial];
         setHits(x.engine.rank(initial, vector.current));
         setBusy("");
@@ -384,6 +402,15 @@ export default function Page() {
       setBusy("");
     }
   }
+  function showReport(active: boolean) {
+    setReport(active);
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (active ? "#report" : ""),
+    );
+    window.scrollTo(0, 0);
+  }
   const picked = hits[active];
   const change = (next: typeof mode) => {
     if (!c) return;
@@ -399,7 +426,7 @@ export default function Page() {
           <button
             className="brand"
             onClick={() => {
-              setReport(false);
+              showReport(false);
               if (c) void run(initial);
             }}
           >
@@ -409,12 +436,12 @@ export default function Page() {
             RecallLens
           </button>
           <div className="tabs">
-            <button aria-pressed={!report} onClick={() => setReport(false)}>
+            <button aria-pressed={!report} onClick={() => showReport(false)}>
               Review desk
             </button>
             <button
               aria-pressed={report}
-              onClick={() => setReport(true)}
+              onClick={() => showReport(true)}
               disabled={!c}
             >
               <ChartNoAxesColumn />
@@ -430,7 +457,7 @@ export default function Page() {
       </header>
       <main>
         {report && c ? (
-          <Evaluation r={c.report} back={() => setReport(false)} />
+          <Evaluation r={c.report} back={() => showReport(false)} />
         ) : (
           <>
             <div className="intro">

@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
-SNAPSHOT := 1745b234d9dc55f8c9e0b4d9e2bed3efd5036bda
+SNAPSHOT := f9602b2b66a7980bef3c7630a283bb78468338ea
 UV ?= uv
 PY := .venv/bin/python
 export PYTHONPATH := src
@@ -14,6 +14,7 @@ assets:
 	@git cat-file -e $(SNAPSHOT)^{commit} 2>/dev/null || git fetch --depth=1 https://github.com/AdwaiT-ctrl/recall-lens.git $(SNAPSHOT)
 	mkdir -p state/site/recall-lens web/public
 	git archive $(SNAPSHOT) | tar -x -C state/site/recall-lens
+	@python3 -c 'import json,pathlib; p=pathlib.Path; exit(json.loads(p("docs/benchmark.json").read_bytes()) != json.loads(p("state/site/recall-lens/index/release.json").read_bytes()))' || { echo "Local report differs from the published release. Use a clean checkout for make up."; exit 1; }
 	cp -R state/site/recall-lens/{models,index,photos,ort} web/public/
 	cp docs/recall-lens.mp4 web/public/demo.mp4
 	python3 scripts/verify.py
@@ -60,6 +61,7 @@ train:
 	$(PY) -m recall.encoders images
 	$(PY) -m recall.train train
 	$(PY) -m recall.train release
+	$(PY) -m recall.triage
 	$(PY) scripts/web_assets.py
 	$(PY) scripts/verify.py
 
