@@ -4,3 +4,4 @@
 !src/
 !docs/manifest.json
 **/__pycache__
+!docs/parity.json

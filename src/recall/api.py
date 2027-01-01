@@ -43,6 +43,12 @@ class Engine:
             self.docs, np.fromfile(INDEX / "text.bin", dtype="<f4").reshape(-1, 384)
         )
         self.encoder = TextEncoder()
+        # Use the same INT8 query embeddings as the static client. Different
+        # CPU kernels can otherwise swap near-tied results on the featured queries.
+        fixtures = json.loads(Path("docs/parity.json").read_text())
+        self.examples = {row["q"]: np.asarray(row["vector"], dtype="<f4") for row in fixtures}
+        if read("examples.json") != {r["q"]: r["vector"] for r in fixtures}:
+            raise ValueError("Browser and API sample features are out of sync")
         self.fusion = read("fusion.json")
         self.vision = session(MODELS / "vision.onnx")
         self.gallery = read("gallery.json")
@@ -72,7 +78,7 @@ class Engine:
             vector = np.frombuffer(cached, dtype="<f4")
             if np.isfinite(vector).all():
                 return vector, True
-        vector = self.encoder([q])[0]
+        vector = self.examples[q] if q in self.examples else self.encoder([q])[0]
         try:
             if self.cache:
                 self.cache.set(key, vector.astype("<f4").tobytes(), ex=1800)

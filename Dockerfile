@@ -4,7 +4,7 @@ ENV PYTHONPATH=/app/src UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PA
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv pip install --no-cache-dir uv==0.14.0 && uv sync --locked --no-default-groups --no-python-downloads
 COPY src src
-COPY docs/manifest.json docs/manifest.json
-RUN chmod 755 docs && chmod 644 docs/manifest.json
+COPY docs/manifest.json docs/parity.json docs/
+RUN chmod 755 docs && chmod 644 docs/*.json
 USER 10001:10001
 CMD ["uvicorn","recall.api:app","--host","0.0.0.0","--port","8000"]

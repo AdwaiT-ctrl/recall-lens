@@ -88,6 +88,16 @@ def test_parity(engine):
         engine.search("!!!")
 
 
+def test_native_onnx(engine):
+    for sample in json.loads(Path("docs/parity.json").read_text()):
+        q = sample["q"]
+        v = engine.encoder([q])[0]
+        ref = np.array(sample["vector"], dtype=np.float32)
+        assert v.shape == (384,) and np.isfinite(v).all()
+        assert float(v @ ref) > 0.98, q
+        assert engine.catalog.rank(q, v, engine.fusion)[0]["id"] == sample["ids"][0], q
+
+
 def test_cache_outage(engine, monkeypatch):
     class Offline:
         def get(self, *args, **kwargs):
