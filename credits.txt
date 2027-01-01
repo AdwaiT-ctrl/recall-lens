@@ -1,0 +1,14 @@
+RecallLens • https://github.com/AdwaiT-ctrl/recall-lens
+
+Notice text and product photographs are from the U.S. Consumer Product Safety
+Commission (CPSC). Each notice provides its original source link. Images are
+used to identify products in the corresponding recall notices.
+https://www.cpsc.gov/About-CPSC/Policies-Statements-and-Directives/Privacy-Policy
+This independent research demo has no CPSC affiliation or endorsement.
+
+MiniLM from sentence-transformers/all-MiniLM-L6-v2 (Apache 2.0) was converted
+to ONNX with normalized pooling and INT8 quantization. MobileNetV3 Small
+ImageNet1K V1 comes from PyTorch torchvision, exported without the classifier.
+Model sources and modifications are documented in the linked repository.
+The browser uses React, Next.js, Lucide, ONNX Runtime Web, IBM Plex Sans
+and Manrope. See licenses/ in the linked repository's web/public directory.

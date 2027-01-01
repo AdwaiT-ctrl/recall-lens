@@ -1,0 +1,1 @@
+{"features":["log_bm25","semantic","term_coverage","name_coverage","code_coverage","missing_code"],"weights":[2.2280961363427796,3.710078874831204,5.98139264003868,-0.2342043463069666,1.3974800544284498,-0.6664357886618257],"bias":-14.53070391015062,"top":20}
