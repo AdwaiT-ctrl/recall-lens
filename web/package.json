@@ -1,0 +1,27 @@
+{
+  "name": "recall-lens-web",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^6.0.2",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "lucide-react": "^0.577.0",
+    "next": "^16.1.6",
+    "onnxruntime-web": "1.23.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "playwright": "^1.58.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
