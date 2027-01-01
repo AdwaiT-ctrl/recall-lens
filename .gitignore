@@ -17,3 +17,7 @@ web/public/photos/
 .next/
 mlruns/
 mlflow.db
+web/next-env.d.ts
+web/public/ort/
+artifacts/
+web/public/demo.mp4

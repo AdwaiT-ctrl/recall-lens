@@ -1,6 +1,6 @@
-.git
-state
-.venv
-web
-docs
+*
+!pyproject.toml
+!uv.lock
+!src/
+!docs/manifest.json
 **/__pycache__

@@ -29,6 +29,7 @@ def atomic(path: Path, payload: bytes):
     with NamedTemporaryFile(dir=path.parent, delete=False) as f:
         f.write(payload)
     Path(f.name).replace(path)
+    path.chmod(0o644)
 
 
 def save(path, obj):

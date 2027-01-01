@@ -1,0 +1,87 @@
+name: recall-lens
+x-db: &db
+  DATABASE_URL: postgresql://review:localdev@pg:5432/review
+  REDIS_URL: redis://cache:6379/0
+  KAFKA_BOOTSTRAP: broker:9092
+  AWS_EC2_METADATA_DISABLED: 'true'
+services:
+  api:
+    image: recall-lens:local
+    build: .
+    init: true
+    networks: [default, serving]
+    depends_on:
+      pg: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    environment: *db
+    volumes: ["./web/public/index:/app/web/public/index:ro","./web/public/models:/app/web/public/models:ro"]
+    ports: ["127.0.0.1:8095:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 18
+  pg:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: review, POSTGRES_PASSWORD: localdev, POSTGRES_DB: review}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","review"]
+      interval: 4s
+      retries: 25
+  cache:
+    image: redis:7.4-alpine
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 4s
+      retries: 20
+  init-log:
+    image: apache/kafka:3.9.1
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    entrypoint: ["chown","1000:1000","/logs"]
+    volumes: ["log:/logs"]
+  broker:
+    depends_on:
+      init-log: {condition: service_completed_successfully}
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@broker:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    volumes: ["log:/tmp/kraft-combined-logs"]
+    healthcheck:
+      test: ["CMD-SHELL","/opt/kafka/bin/kafka-topics.sh --bootstrap-server broker:9092 --list >/dev/null"]
+      interval: 10s
+      timeout: 8s
+      retries: 18
+  relay:
+    image: recall-lens:local
+    environment: *db
+    command: python -m recall.events
+    depends_on:
+      api: {condition: service_healthy}
+      broker: {condition: service_healthy}
+    restart: on-failure:3
+  objects:
+    profiles: [archive]
+    build: {context: ., dockerfile: Dockerfile.minio}
+    image: recall-lens-objects:local
+    environment: {MINIO_ROOT_USER: review, MINIO_ROOT_PASSWORD: localdev, MINIO_UPDATE: "off"}
+    volumes: ["snapshots:/data"]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 4s
+      retries: 20
+volumes: {db: {}, log: {}, snapshots: {}}
+networks:
+  serving: {}
+  default:
+    internal: true

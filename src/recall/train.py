@@ -182,7 +182,7 @@ def train():
                 q=q, vector=vector.tolist(), ids=[r["id"] for r in catalog.rank(q, vector, params)]
             )
         )
-    save(DATA / "parity.json", parity)
+    save("docs/parity.json", parity)
     print([(p["q"], p["ids"][:2]) for p in parity])
 
 
@@ -194,7 +194,7 @@ def release():
             p
             for root in [INDEX, MODELS]
             for p in root.iterdir()
-            if p.name != "release.json" and p.is_file()
+            if p.name not in {"release.json", "examples.json"} and p.is_file()
         ]
     )
     manifest = {str(p.relative_to("web/public")): digest(p.read_bytes()) for p in files}
